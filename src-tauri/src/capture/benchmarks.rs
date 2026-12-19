@@ -11,13 +11,14 @@ fn analysis_benchmark() {
         bgra: false,
         protected_content: false,
     };
-    for (i, pixel) in frame.pixels.chunks_exact_mut(4).enumerate() {
-        pixel.copy_from_slice(&[
+    let (pixels, _) = frame.pixels.as_chunks_mut::<4>();
+    for (i, pixel) in pixels.iter_mut().enumerate() {
+        *pixel = [
             (i % 251) as u8,
             ((i / 7) % 241) as u8,
             ((i / 13) % 239) as u8,
             255,
-        ]);
+        ];
     }
     let bounds = ContentBounds::full(&frame);
     for count in [8, 4, 1] {
