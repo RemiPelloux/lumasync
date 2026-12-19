@@ -1,7 +1,7 @@
-import { useState } from "react";
-import { Activity, FileText, RefreshCw, Sparkles } from "lucide-react";
+import { useState, type ReactNode } from "react";
+import { Activity, FileText, RefreshCw, Smartphone, Sparkles } from "lucide-react";
 import { Button, StatusDot } from "./components";
-import { useStudio } from "./hooks/useStudio";
+import { useStudio, type Studio } from "./hooks/useStudio";
 import { BridgePanel } from "./views/BridgePanel";
 import { LightsPanel } from "./views/LightsPanel";
 import { SourcePanel } from "./views/SourcePanel";
@@ -9,8 +9,19 @@ import { SettingsPanel } from "./views/SettingsPanel";
 import { SyncStage } from "./views/SyncStage";
 import { DiagnosticsDialog } from "./views/DiagnosticsDialog";
 
+import { MobilePairing } from "./mobile/MobilePairing";
+import { useMobileHost } from "./mobile/useMobileHost";
+
 export default function App() {
   const studio = useStudio();
+  const host = useMobileHost(studio);
+  const [pairing, setPairing] = useState(false);
+  return <><StudioView studio={studio} diagnostics tools={"__TAURI_INTERNALS__" in window &&
+    <Button variant="ghost" icon={<Smartphone size={18}/>} onClick={() => setPairing(true)}>Télécommande Wi-Fi</Button>}/>
+    {pairing && <MobilePairing host={host} close={() => setPairing(false)}/>}</>;
+}
+
+export function StudioView({studio, tools, diagnostics = false}: {studio:Studio; tools?:ReactNode; diagnostics?:boolean}) {
   const { status, isRunning, loading, connected, error, statusError } = studio;
   const [diagnosticsOpen, setDiagnosticsOpen] = useState(false);
   const visibleError = error || (status.phase === "error" ? status.message : "");
@@ -27,11 +38,12 @@ export default function App() {
           <span role="status" aria-live="polite">{status.phase === "error" ? "Synchronisation interrompue" : isRunning ? status.message : connected ? "Pont connecté" : "Configuration locale"}</span>
           {status.running && <span className="fps">{status.measuredFps.toFixed(0)} i/s</span>}
         </div>
-        <Button variant="ghost" className="icon-button" icon={<FileText size={18} />} aria-label="Ouvrir le diagnostic" title="Diagnostic" onClick={() => setDiagnosticsOpen(true)} />
+        {tools}
+        {diagnostics && <Button variant="ghost" className="icon-button" icon={<FileText size={18} />} aria-label="Ouvrir le diagnostic" title="Diagnostic" onClick={() => setDiagnosticsOpen(true)} />}
         </div>
       </header>
 
-      {visibleError && <div className="error-banner app-alert" role="alert"><Activity size={18} /><span>{visibleError}</span><Button variant="ghost" className="icon-button" icon={<FileText size={16} />} aria-label="Consulter le journal d’erreurs" title="Consulter le journal" onClick={() => setDiagnosticsOpen(true)} /></div>}
+      {visibleError && <div className="error-banner app-alert" role="alert"><Activity size={18} /><span>{visibleError}</span>{diagnostics && <Button variant="ghost" className="icon-button" icon={<FileText size={16} />} aria-label="Consulter le journal d’erreurs" title="Consulter le journal" onClick={() => setDiagnosticsOpen(true)} />}</div>}
       {statusError && <div className="error-banner app-alert app-alert--warning" role="status"><Activity size={18} /><span>{statusError}</span><Button variant="ghost" className="icon-button" icon={<RefreshCw size={16} />} aria-label="Réessayer la lecture du statut" title="Réessayer" onClick={() => void studio.refreshStatus()} /></div>}
       <div className="workspace">
         <aside className="controls" aria-label="Configuration de l’éclairage">

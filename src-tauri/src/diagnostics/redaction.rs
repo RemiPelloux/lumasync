@@ -13,7 +13,7 @@ const SECRET_FIELDS: [&str; 11] = [
     "token",
 ];
 
-pub(super) fn sanitize(message: &str) -> String {
+pub(crate) fn sanitize(message: &str) -> String {
     let mut clean = message.to_owned();
     for field in SECRET_FIELDS {
         clean = redact_field(&clean, field);

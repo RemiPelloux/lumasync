@@ -1,6 +1,7 @@
 mod creation;
 mod names;
 mod resources;
+mod v2;
 pub use creation::create_entertainment_from_room;
 use names::resolve_service_names;
 pub use resources::{entertainment_areas, rooms};
@@ -159,11 +160,7 @@ async fn request(
     path: &str,
     body: Option<Value>,
 ) -> Result<Value, String> {
-    let client = client()?;
-    let url = format!("https://{}{}", url_host(&credentials.host)?, path);
-    let mut request = client
-        .request(method, url)
-        .header("hue-application-key", &credentials.app_key);
+    let mut request = v2::build_request(credentials, method, path)?;
     if let Some(body) = body {
         request = request.json(&body);
     }
@@ -171,20 +168,7 @@ async fn request(
         .send()
         .await
         .map_err(|error| format!("Le Hue Bridge est injoignable : {error}"))?;
-    let status = response.status();
-    let value: Value = response
-        .json()
-        .await
-        .map_err(|error| format!("La réponse du Hue Bridge est illisible : {error}"))?;
-    if !status.is_success() {
-        return Err(format!("Le Hue Bridge a répondu avec l’état {status}."));
-    }
-    if let Some(errors) = value.get("errors").and_then(Value::as_array) {
-        if !errors.is_empty() {
-            return Err("Le Hue Bridge a refusé la commande Entertainment.".to_owned());
-        }
-    }
-    Ok(value)
+    v2::decode(response).await
 }
 
 async fn request_v1(
@@ -235,14 +219,7 @@ pub async fn verify(credentials: &Credentials) -> Result<(), String> {
 }
 
 pub async fn start_entertainment(credentials: &Credentials, area_id: &str) -> Result<(), String> {
-    request(
-        credentials,
-        Method::PUT,
-        &format!("/clip/v2/resource/entertainment_configuration/{area_id}"),
-        Some(json!({ "action": "start" })),
-    )
-    .await
-    .map(|_| ())
+    v2::start(credentials, area_id).await
 }
 
 pub async fn stop_entertainment(credentials: &Credentials, area_id: &str) -> Result<(), String> {

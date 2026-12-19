@@ -1,4 +1,5 @@
 mod redaction;
+pub(crate) use redaction::sanitize;
 mod storage;
 #[cfg(test)]
 mod tests;

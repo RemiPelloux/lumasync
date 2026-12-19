@@ -104,9 +104,9 @@ export function useStudio() {
     });
   };
 
-  const useManualBridge = () => {
+  const useManualBridge = (address = manualHost) => {
     if (busy.current || isRunning) return;
-    const segments = manualHost.trim().split(".");
+    const segments = address.trim().split(".");
     const valid = segments.length === 4 && segments.every((segment) => /^\d{1,3}$/.test(segment) && Number(segment) <= 255);
     if (!valid) {
       setError("Entrez une adresse IPv4 valide, par exemple 192.168.1.42.");

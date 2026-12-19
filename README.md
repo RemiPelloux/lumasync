@@ -40,6 +40,18 @@ Le signal vidéo peut arriver à l’écran en DVI, HDMI ou DisplayPort : LumaSy
 
 Si la pièce apparaît mais pas la zone Entertainment, utilisez **Créer depuis cette pièce**. La pièce et ses automatismes ne sont pas modifiés ; une configuration Entertainment distincte est ajoutée.
 
+## Télécommande sur Android
+
+Dans LumaSync sur le PC, ouvrez **Télécommande Wi-Fi**, activez-la et scannez le
+QR code avec le téléphone connecté au même réseau. Le navigateur affiche les
+réglages du PC, le bouton de démarrage et les couleurs envoyées aux lampes.
+Le PC doit rester allumé avec LumaSync ouvert pendant la synchronisation.
+
+Dans Chrome sur Android, **Ajouter à l’écran d’accueil** permet de retrouver
+la télécommande. L’adresse suit l’IP locale du PC. Si elle change, scannez le
+nouveau QR code. Le lien donne accès aux commandes sur le réseau local de
+confiance (HTTP). **Désactiver la télécommande** révoque les accès associés.
+
 ## Développement
 
 Installez Node.js 22+, Rust 1.88+ et les [prérequis Tauri pour Windows](https://v2.tauri.app/start/prerequisites/), puis :

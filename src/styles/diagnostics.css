@@ -15,3 +15,9 @@
 .diagnostic-entry p { margin: 6px 0 0; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 .diagnostics-footer { padding: 12px 16px; border-top: 1px solid var(--color-border); color: var(--color-text-muted); font-size: 11px; overflow-wrap: anywhere; }
 .diagnostics-error { padding: 0 16px; color: var(--color-danger); font-size: 12px; }
+.mobile-pairing { max-width: 390px; }
+.mobile-pairing__body { display: grid; gap: 16px; padding: 18px; }
+.mobile-pairing__body p { margin: 0; line-height: 1.5; }
+.mobile-pairing__body svg[role="img"], .mobile-pairing__body > svg { justify-self: center; max-width: 100%; }
+.mobile-pairing__body code { display: block; overflow-wrap: anywhere; margin-top: 8px; user-select: all; }
+.mobile-wait { margin: 24px auto; max-width: 420px; padding: 22px; }

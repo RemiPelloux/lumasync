@@ -45,7 +45,7 @@ export function BridgePanel({ studio }: { studio: Studio }) {
               if (event.key === "Enter" && !event.nativeEvent.isComposing) useManualBridge();
             }}
           />
-          <Button variant="secondary" className="icon-button" icon={<ArrowRight size={18} />} aria-label="Utiliser cette adresse IP" title="Utiliser cette adresse IP" disabled={!manualHost.trim() || studio.isBusy} onClick={useManualBridge} />
+          <Button variant="secondary" className="icon-button" icon={<ArrowRight size={18} />} aria-label="Utiliser cette adresse IP" title="Utiliser cette adresse IP" disabled={!manualHost.trim() || studio.isBusy} onClick={() => useManualBridge()} />
         </div>
       </div>
 

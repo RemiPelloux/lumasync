@@ -3,6 +3,7 @@ mod diagnostics;
 mod discovery;
 mod dtls;
 mod hue;
+mod mobile;
 mod models;
 mod sync;
 
@@ -160,14 +161,27 @@ fn get_sync_status(state: State<'_, AppState>) -> Result<SyncStatus, String> {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let builder = tauri::Builder::default();
+    #[cfg(windows)]
+    let builder = builder.plugin(tauri_plugin_single_instance::init(|app, _, _| {
+        if let Some(window) = app.get_webview_window("main") {
+            let _ = window.unminimize();
+            let _ = window.set_focus();
+        }
+    }));
+    builder
         .manage(AppState::default())
+        .manage(mobile::Mobile::default())
         .setup(|app| {
             diagnostics::initialize(app.path().app_log_dir().map_err(|error| error.to_string()));
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
             discover_bridges,
+            mobile::mobile_enable,
+            mobile::mobile_disable,
+            mobile::mobile_publish,
+            mobile::mobile_reply,
             restore_bridge,
             pair_bridge,
             get_entertainment_areas,
